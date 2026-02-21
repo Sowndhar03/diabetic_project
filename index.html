@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetic Classification System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #1f77b4 0%, #2ecc71 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #ddd;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .tab:hover {
+            background: #e9ecef;
+        }
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #1f77b4;
+            font-weight: bold;
+        }
+        .content {
+            padding: 30px;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .metric-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        .metric-card p {
+            opacity: 0.9;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #1f77b4;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #1f77b4 0%, #2ecc71 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .result.warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .result h3 {
+            margin-bottom: 10px;
+        }
+        .chart-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .chart-container img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Diabetic Classification & Cardiac Risk Prediction</h1>
+            <p>Machine Learning System for Healthcare Analysis</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('overview')">📊 Overview</button>
+            <button class="tab" onclick="showTab('predict')">🔍 Predict Patient</button>
+            <button class="tab" onclick="showTab('performance')">🎯 Performance</button>
+            <button class="tab" onclick="showTab('features')">📈 Features</button>
+        </div>
+
+        <div class="content">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <h2>Model Overview</h2>
+                <div class="loading" id="loading-overview">Loading model...</div>
+                <div id="overview-content"></div>
+            </div>
+
+            <!-- Predict Tab -->
+            <div id="predict" class="tab-content">
+                <h2>Patient Classification Predictor</h2>
+                <form id="predict-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Patient ID</label>
+                            <input type="number" id="patient_id" value="3320" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Patient Number</label>
+                            <input type="number" id="no_pation" value="5959" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="gender" required>
+                                <option value="M">Male</option>
+                                <option value="F" selected>Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="age" value="52" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Urea</label>
+                            <input type="number" step="0.1" id="urea" value="38" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Creatinine (Cr)</label>
+                            <input type="number" step="0.1" id="cr" value="1.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>HbA1c</label>
+                            <input type="number" step="0.1" id="hba1c" value="7.2" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cholesterol</label>
+                            <input type="number" step="0.1" id="chol" value="210" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Triglycerides (TG)</label>
+                            <input type="number" step="0.1" id="tg" value="180" required>
+                        </div>
+                        <div class="form-group">
+                            <label>HDL</label>
+                            <input type="number" step="0.1" id="hdl" value="38" required>
+                        </div>
+                        <div class="form-group">
+                            <label>LDL</label>
+                            <input type="number" step="0.1" id="ldl" value="130" required>
+                        </div>
+                        <div class="form-group">
+                            <label>VLDL</label>
+                            <input type="number" step="0.1" id="vldl" value="36" required>
+                        </div>
+                        <div class="form-group">
+                            <label>BMI</label>
+                            <input type="number" step="0.1" id="bmi" value="31" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">🔮 Predict Classification</button>
+                </form>
+                <div id="predict-result" class="result"></div>
+            </div>
+
+            <!-- Performance Tab -->
+            <div id="performance" class="tab-content">
+                <h2>Model Performance</h2>
+                <div class="chart-container">
+                    <h3>Confusion Matrix</h3>
+                    <img src="/confusion_matrix" alt="Confusion Matrix" id="cm-img">
+                </div>
+            </div>
+
+            <!-- Features Tab -->
+            <div id="features" class="tab-content">
+                <h2>Feature Importance</h2>
+                <div class="chart-container">
+                    <img src="/feature_importance" alt="Feature Importance" id="fi-img">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Load model on page load
+        window.onload = function() {
+            document.getElementById('loading-overview').classList.add('show');
+
+            fetch('/load_model')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('loading-overview').classList.remove('show');
+
+                    if (data.status === 'success') {
+                        const html = `
+                            <div class="metrics">
+                                <div class="metric-card">
+                                    <h3>${data.total_patients}</h3>
+                                    <p>Total Patients</p>
+                                </div>
+                                <div class="metric-card">
+                                    <h3>${data.features}</h3>
+                                    <p>Features</p>
+                                </div>
+                                <div class="metric-card">
+                                    <h3>${data.accuracy}</h3>
+                                    <p>Accuracy</p>
+                                </div>
+                            </div>
+                            <p style="text-align:center; color:#666;">Model trained successfully! Navigate through tabs to explore.</p>
+                        `;
+                        document.getElementById('overview-content').innerHTML = html;
+                    }
+                });
+        };
+
+        // Handle prediction form
+        document.getElementById('predict-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = {
+                patient_id: document.getElementById('patient_id').value,
+                no_pation: document.getElementById('no_pation').value,
+                gender: document.getElementById('gender').value,
+                age: document.getElementById('age').value,
+                urea: document.getElementById('urea').value,
+                cr: document.getElementById('cr').value,
+                hba1c: document.getElementById('hba1c').value,
+                chol: document.getElementById('chol').value,
+                tg: document.getElementById('tg').value,
+                hdl: document.getElementById('hdl').value,
+                ldl: document.getElementById('ldl').value,
+                vldl: document.getElementById('vldl').value,
+                bmi: document.getElementById('bmi').value
+            };
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById('predict-result');
+                resultDiv.style.display = 'block';
+
+                if (data.status === 'success') {
+                    const result = data.result;
+                    let className = 'success';
+                    let icon = '✅';
+
+                    if (result.prediction === 'P') {
+                        className = 'warning';
+                        icon = '⚠️';
+                    } else if (result.prediction === 'Y') {
+                        className = 'error';
+                        icon = '🚨';
+                    }
+
+                    resultDiv.className = `result ${className}`;
+
+                    let html = `
+                        <h3>${icon} Prediction: ${result.prediction_name}</h3>
+                        <p><strong>Class:</strong> ${result.prediction}</p>
+                    `;
+
+                    if (result.cardiac_risk) {
+                        let riskIcon = result.cardiac_risk === 'Very High' ? '🔴' : 
+                                      result.cardiac_risk === 'High' ? '🟠' : '🟡';
+                        html += `<p><strong>Cardiac Risk Level:</strong> ${riskIcon} ${result.cardiac_risk}</p>`;
+                    }
+
+                    resultDiv.innerHTML = html;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
